@@ -264,7 +264,8 @@ test('Native Atlas, Launchpad and demo frames retain readable controls and sourc
         checked.push({path,...spec,...geometry,errors,writes,external});
         if(evidenceDir){mkdirSync(evidenceDir,{recursive:true});if(spec.width===1440||spec.js===false)await page.screenshot({path:resolve(evidenceDir,`native-${path.replace(/[^a-z0-9]/g,'_')}-${spec.width}.png`)});}
         if(path==='/'&&spec.js===false){
-          assert.equal(await page.locator('#nav-list a').count(),6);
+          assert.equal(await page.locator('#nav-list a').count(),7);
+          assert.equal(await page.locator('#nav-list a[href="/boop"]').count(),1);
           assert.equal(await page.locator('#nav-list a').first().isVisible(),true);
           assert.equal(await page.locator('#menu-button').isVisible(),false);
           assert.match(await page.locator('noscript').innerText(),/unavailable without JavaScript/);

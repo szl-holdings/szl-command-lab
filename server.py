@@ -792,11 +792,14 @@ def _load_index() -> tuple[int, bytes]:
 
 
 def _load_boop_page() -> bytes:
-    page = (HERE / "space" / "boop.html").read_text(encoding="utf-8")
-    marker = "__BOOP_DATA__"
-    if marker not in page:
-        raise RuntimeError("Boop page data marker is missing")
-    return page.replace(marker, boop_page_data()).encode("utf-8")
+    for path in (HERE / "boop.html", HERE / "space" / "boop.html"):
+        if path.is_file() and not path.is_symlink():
+            page = path.read_text(encoding="utf-8")
+            marker = "__BOOP_DATA__"
+            if marker not in page:
+                raise RuntimeError("Boop page data marker is missing")
+            return page.replace(marker, boop_page_data()).encode("utf-8")
+    raise FileNotFoundError("Boop page is unavailable")
 
 
 JSON_PATHS = {
@@ -834,7 +837,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self) -> None:  # noqa: N802
         path = urlparse(self.path).path.rstrip("/") or "/"
         content_length = "0"
-        if path in HTML_PATHS:
+        if path == "/boop":
+            status, raw = 200, _load_boop_page()
+            content_length = str(len(raw))
+        elif path in {"/", "/index.html"}:
             status, raw = _load_index()
             content_length = str(len(raw))
         elif path in {"/readyz", "/api/yarqa"}:

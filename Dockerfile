@@ -38,6 +38,8 @@ COPY launchpad_views.py ./launchpad_views.py
 COPY demo_adapters.py ./demo_adapters.py
 COPY visitor_views.py ./visitor_views.py
 COPY demo_data ./demo_data
+COPY boop_demo ./boop_demo
+COPY space/boop.html ./boop.html
 COPY space/index.html ./index.html
 COPY space/launchpad.html ./launchpad.html
 COPY space/szl-holo-v2.css ./szl-holo-v2.css
