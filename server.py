@@ -33,6 +33,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "python"))
 
 from atlas_energy import measure_run, probe  # noqa: E402
+from boop_demo import page_data as boop_page_data, review as boop_review
 
 HF_ORG = "SZLHOLDINGS"
 HF_API_ORIGIN = "https://huggingface.co"
@@ -790,6 +791,14 @@ def _load_index() -> tuple[int, bytes]:
     ).encode("utf-8")
 
 
+def _load_boop_page() -> bytes:
+    page = (HERE / "space" / "boop.html").read_text(encoding="utf-8")
+    marker = "__BOOP_DATA__"
+    if marker not in page:
+        raise RuntimeError("Boop page data marker is missing")
+    return page.replace(marker, boop_page_data()).encode("utf-8")
+
+
 JSON_PATHS = {
     "/healthz",
     "/readyz",
@@ -801,7 +810,7 @@ JSON_PATHS = {
     "/api/organs/integrity",
     "/v1/organs/integrity",
 }
-HTML_PATHS = {"/", "/index.html"}
+HTML_PATHS = {"/", "/index.html", "/boop"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -847,6 +856,23 @@ class Handler(BaseHTTPRequestHandler):
         path = parsed.path.rstrip("/") or "/"
         query = parse_qs(parsed.query)
 
+        if path == "/boop":
+            raw = _load_boop_page()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self._common_headers()
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+        if path.startswith("/api/boop/case/"):
+            name = path.rsplit("/", 1)[-1]
+            if name in {"intact", "gap", "late"}:
+                self._send_json(200, boop_review(name))
+                return
+            self._send_json(404, {"ok": False, "error": "unknown synthetic case"})
+            return
         if path in {"/healthz", "/readyz"}:
             body = evaluate_anatomy(seed=11)
             yarqa = run_yarqa_demo()
