@@ -23,7 +23,7 @@ def _page(title: str, content: str) -> bytes:
   <meta name="color-scheme" content="dark">
   <title>{_e(title)} · SZL Atlas</title>
   <link rel="stylesheet" href="/szl-holo-v2.css">
-  <link rel="stylesheet" href="/szl-tokens.css?v=81f7c9baeef0">
+  <link rel="stylesheet" href="/szl-tokens.css?v=94925165c9c8">
   <link rel="stylesheet" href="/atlas-demos.css?v=58fdd39d56eb">
   <link rel="icon" type="image/svg+xml" href="/szl-orbit-icon.svg">
 
