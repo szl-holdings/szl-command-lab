@@ -277,3 +277,58 @@ test('Native Atlas, Launchpad and demo frames retain readable controls and sourc
   const failed=checked.filter(x=>x.scrollWidth>x.viewport+2||x.overflowingText.length||x.contrastFailures.length||x.targetFailures.length||x.errors.length||x.writes.length||x.external.length);
   assert.equal(failed.length,0,JSON.stringify(failed.map(({path,width,js,overflowingText,contrastFailures,targetFailures,scrollWidth})=>({path,width,js,overflowingText,contrastFailures,targetFailures,scrollWidth})),null,2));
 });
+
+test('Research guides annotate the two exact observed Space records and preserve normal search', async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 375, height: 850 }, hasTouch: true });
+    const publicAsset = (type, id) => ({
+      type, id, slug: id.split('/')[1], href: `https://huggingface.co/${id}`, tags: [],
+    });
+    const records = [
+      publicAsset('space', 'SZLHOLDINGS/szl-seismic-review'),
+      publicAsset('space', 'SZLHOLDINGS/szl-second-brain'),
+      publicAsset('dataset', 'SZLHOLDINGS/szl-second-brain'),
+      publicAsset('space', 'another-owner/szl-seismic-review'),
+    ];
+    let catalog = { ...fixture, assets: records };
+    await page.route(`${origin}/api/**`, route => route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(new URL(route.request().url()).pathname === '/api/catalog' ? catalog : {}),
+    }));
+    await page.goto(`${origin}/?view=research-guides#explore`);
+    const list = page.locator('#asset-list');
+    const guides = page.getByRole('button', { name: 'Research guides', exact: true });
+    await list.getByRole('link', { name: 'Explore detections' }).waitFor();
+    assert.equal(await guides.getAttribute('aria-pressed'), 'true');
+    assert.equal(await list.locator('li').count(), 2);
+    assert.equal(await list.locator('a a').count(), 0);
+    assert.equal(await list.getByRole('link', { name: 'November 30 deployment check' }).getAttribute('href'),
+      'https://github.com/szl-holdings/szl-seismic-review/actions/runs/46532107441');
+    assert.equal(await list.getByRole('link', { name: 'Check owned inference status' }).getAttribute('href'),
+      'https://a-11-oy.com/api/a11oy/v1/ayllu/second-brain');
+    assert.equal(await list.getByRole('link', { name: 'Open evidence graph' }).getAttribute('href'),
+      'https://szlholdings-szl-second-brain.hf.space/evidence');
+    for (const link of await list.locator('.asset-guide a').all()) {
+      const box = await link.boundingBox();
+      assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= 375);
+    }
+    await page.locator('#asset-search').fill('Second Brain');
+    assert.equal(await list.locator('.asset-row').count(), 1);
+    assert.match(await list.innerText(), /Space provides retrieval/);
+    await page.locator('#asset-search').fill('');
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    assert.equal(await list.locator('.asset-row').count(), 4);
+    assert.equal(await list.locator('.asset-guide').count(), 2);
+    assert.equal(new URL(page.url()).searchParams.has('view'), false);
+    await guides.click();
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'research-guides');
+
+    catalog = { ...fixture, assets: [], state: 'PARTIAL' };
+    await page.reload();
+    await list.getByText('No public assets match this search.').waitFor();
+    assert.equal(await list.locator('a').count(), 0);
+  } finally {
+    await browser.close();
+  }
+});
