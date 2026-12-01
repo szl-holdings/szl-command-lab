@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from boop_demo import all_reviews, page_data, review
+from boop_demo import all_reviews, page_data
 
 
 class BoopDemoContracts(unittest.TestCase):
