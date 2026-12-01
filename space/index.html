@@ -36,7 +36,7 @@
   }
   </script>
   <link rel="stylesheet" href="/szl-tokens.css?v=81f7c9baeef0">
-  <link rel="stylesheet" href="/atlas.css?v=c8549702afd6">
+  <link rel="stylesheet" href="/atlas.css?v=d1b7b5257a5e">
   <link rel="icon" type="image/svg+xml" href="/szl-orbit-icon.svg">
 
 </head>
@@ -198,12 +198,13 @@
           <label><span class="sr-only">Sort public assets</span><select class="select" id="asset-sort"><option value="downloads">Most downloaded</option><option value="recent">Recently updated</option><option value="likes">Most liked</option><option value="name">Name A–Z</option></select></label>
           <button class="button" id="refresh-catalog" type="button">Refresh</button>
         </div>
-        <div class="filter-row" role="group" aria-label="Filter by artifact type">
+        <div class="filter-row" role="group" aria-label="Filter public assets">
           <button class="filter" data-filter="all" aria-pressed="true" type="button">All</button>
           <button class="filter" data-filter="model" aria-pressed="false" type="button">Models</button>
           <button class="filter" data-filter="kernel" aria-pressed="false" type="button">Kernels</button>
           <button class="filter" data-filter="dataset" aria-pressed="false" type="button">Datasets</button>
           <button class="filter" data-filter="space" aria-pressed="false" type="button">Spaces</button>
+          <button class="filter" data-filter="research-guides" aria-pressed="false" type="button">Research guides</button>
         </div>
         <ul class="asset-list" id="asset-list"><li class="empty">Recapturing the public estate…</li></ul>
         <div class="explorer-foot"><span id="asset-summary">0 assets shown</span><button class="button ghost" id="load-more" type="button">Show more</button></div>
@@ -250,6 +251,29 @@
       { slug: "finance", title: "PURIQ Finance", index: "06", role: "Financial intelligence and evidence" },
       { slug: "counsel", title: "PRISM Counsel", index: "07", role: "Legal matter intelligence" },
     ];
+
+    const RESEARCH_GUIDES = new Map([
+      ["SZLHOLDINGS/szl-seismic-review", {
+        title: "Seismic Review",
+        description: "Search the detection catalogue, filter by published verdict and export the records in your view. The November 30, 2026 deployment check exercised search, filters, exports and evidence views.",
+        links: [
+          ["Explore detections", "https://szlholdings-szl-seismic-review.hf.space/#catalogue"],
+          ["November 30 deployment check", "https://github.com/szl-holdings/szl-seismic-review/actions/runs/46532107441"],
+        ],
+      }],
+      ["SZLHOLDINGS/szl-second-brain", {
+        title: "Second Brain",
+        description: "Search the public evidence index and inspect connections in its graph. The Space provides retrieval. A separate A11oy status endpoint reports whether the owned Khipu model is available for a grounded turn.",
+        links: [
+          ["Open evidence graph", "https://szlholdings-szl-second-brain.hf.space/evidence"],
+          ["Check owned inference status", "https://a-11-oy.com/api/a11oy/v1/ayllu/second-brain"],
+        ],
+      }],
+    ]);
+
+    function researchGuide(asset) {
+      return asset.type === "space" ? RESEARCH_GUIDES.get(asset.id) : undefined;
+    }
 
     const MODEL_SPOTLIGHTS = [
       { match: ["szl-khipu-1.5b"], label: "Compact reasoning model", body: "The Khipu family is the compact model layer for governed reasoning experiments. Lineage and evaluation remain artifact-specific." },
@@ -482,9 +506,11 @@
       const assets = [...(state.catalog?.assets || [])];
       const q = state.query.trim().toLowerCase();
       const visible = assets.filter((asset) => {
-        if (state.filter !== "all" && asset.type !== state.filter) return false;
+        const guide = researchGuide(asset);
+        if (state.filter === "research-guides" && !guide) return false;
+        if (!["all", "research-guides"].includes(state.filter) && asset.type !== state.filter) return false;
         if (!q) return true;
-        const haystack = [asset.id, asset.type, asset.role_label, asset.pipeline, asset.library, asset.sdk, ...(asset.tags || [])].filter(Boolean).join(" ").toLowerCase();
+        const haystack = [asset.id, asset.type, guide?.title, guide?.description, asset.role_label, asset.pipeline, asset.library, asset.sdk, ...(asset.tags || [])].filter(Boolean).join(" ").toLowerCase();
         return haystack.includes(q);
       });
       visible.sort((a, b) => {
@@ -505,14 +531,25 @@
       } else {
         assets.slice(0, state.limit).forEach((asset) => {
           const detail = [cachedAssetLabel(asset), asset.role_label, asset.pipeline, asset.library, asset.sdk, ...(asset.tags || []).slice(0, 3)].filter(Boolean).join(" · ") || "metadata on artifact page";
+          const guide = researchGuide(asset);
           const row = el("a", { class: "asset-row", href: asset.href, target: "_blank", rel: "noreferrer" }, [
-            el("span", { class: "asset-name" }, [el("strong", { text: asset.slug }), el("span", { text: detail })]),
+            el("span", { class: "asset-name" }, [el("strong", { text: guide?.title || asset.slug }), el("span", { text: detail })]),
             el("span", { class: "asset-cell" }, [el("b", { text: asset.type.toUpperCase() }), "type"]),
             el("span", { class: "asset-cell" }, [el("b", { text: compactNumber(asset.downloads) }), "downloads"]),
             el("span", { class: "asset-cell" }, [el("b", { text: safeDate(asset.last_modified) }), "updated"]),
             el("span", { class: "asset-arrow", text: "↗", "aria-hidden": "true" }),
           ]);
-          const item = el("li"); item.append(row); list.append(item);
+          const item = el("li", {}, [row]);
+          if (guide) {
+            const links = guide.links.map(([label, href]) => el("a", {
+              href, text: label, target: "_blank", rel: "noreferrer",
+            }));
+            item.append(el("div", { class: "asset-guide" }, [
+              el("p", { text: guide.description }),
+              el("div", { class: "asset-guide-links" }, links),
+            ]));
+          }
+          list.append(item);
         });
       }
       $("#asset-summary").textContent = `${Math.min(state.limit, assets.length)} of ${assets.length} matching public assets`;
@@ -626,11 +663,22 @@
 
     $("#asset-search").addEventListener("input", (event) => { state.query = event.target.value; state.limit = 24; renderExplorer(); });
     $("#asset-sort").addEventListener("change", (event) => { state.sort = event.target.value; renderExplorer(); });
-    $$(".filter").forEach((button) => button.addEventListener("click", () => {
-      state.filter = button.dataset.filter;
+    function setAssetFilter(filter) {
+      state.filter = filter;
       state.limit = 24;
-      $$(".filter").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+      $$(".filter").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.filter === filter)));
       renderExplorer();
+    }
+
+    const guideView = "research-guides";
+    if (new URLSearchParams(location.search).get("view") === guideView) setAssetFilter(guideView);
+    $$(".filter").forEach((button) => button.addEventListener("click", () => {
+      const filter = button.dataset.filter;
+      const url = new URL(location.href);
+      if (filter === guideView) url.searchParams.set("view", guideView);
+      else if (url.searchParams.get("view") === guideView) url.searchParams.delete("view");
+      if (url.href !== location.href) history.replaceState(history.state, "", url);
+      setAssetFilter(filter);
     }));
     $("#load-more").addEventListener("click", () => { state.limit += 24; renderExplorer(); });
     $("#refresh-catalog").addEventListener("click", () => loadCatalog(true));

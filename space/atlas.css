@@ -527,6 +527,11 @@ section.content { padding-block: clamp(84px, 10vw, 136px); }
 }
 .asset-row:hover { background: color-mix(in srgb, var(--holo-teal) 2.5%, transparent); }
 .asset-row:last-child { border-bottom: 0; }
+/* Research guides annotate existing public catalog records. */
+.asset-guide { padding: 0 20px 16px; }
+.asset-guide p { max-width: 68ch; margin: 0; color: var(--muted); line-height: 1.55; }
+.asset-guide-links { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.asset-guide-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); text-decoration: underline; }
 .asset-name { min-width: 0; }
 .asset-name strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .asset-name span { display: block; margin-top: 4px; color: var(--faint); font: .75rem/1.4 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
