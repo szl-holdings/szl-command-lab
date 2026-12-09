@@ -1,0 +1,75 @@
+{
+  "schema": "szl.wiring.v1",
+  "repository": "szl-holdings/szl-command-lab",
+  "classification": "PARTIAL",
+  "target": "WIRED",
+  "layers": {
+    "python_backend": {
+      "present": true,
+      "existing": [
+        "Space application",
+        "kernel/model explorer"
+      ]
+    },
+    "frontend_adapter": {
+      "present": true,
+      "existing": [
+        "Hugging Face Space UI"
+      ],
+      "requirements": [
+        "typed health/version display",
+        "no secrets in client"
+      ]
+    },
+    "evidence_boundary": {
+      "present": true,
+      "existing": [
+        "kernel and model provenance cards"
+      ]
+    },
+    "ci_operations": {
+      "present": true,
+      "existing": [
+        "Docker/Space runtime"
+      ]
+    }
+  },
+  "quartet": {
+    "python": true,
+    "frontend": true,
+    "lean": false,
+    "rust": false,
+    "coq": false,
+    "rationale": "Command Lab is a Python Space and browser surface; native proof remains in dedicated verifier repositories."
+  },
+  "hf_alignment": {
+    "mapping_status": "EXPLICIT_MAPPING_REQUIRED",
+    "candidate_assets": [
+      "SZLHOLDINGS/szl-command-lab"
+    ],
+    "immutable_revision_required": true
+  },
+  "leader_study": [
+    {
+      "name": "Gradio",
+      "source": "https://www.gradio.app/docs",
+      "adoption": "Study accessible typed interaction and health boundaries."
+    },
+    {
+      "name": "Hugging Face Spaces",
+      "source": "https://huggingface.co/docs/hub/spaces",
+      "adoption": "Study runtime and revision parity."
+    },
+    {
+      "name": "OpenTelemetry",
+      "source": "https://opentelemetry.io/docs/",
+      "adoption": "Study receipt-safe usage telemetry."
+    }
+  ],
+  "acceptance": [
+    "validate JSON manifest",
+    "run Space root/health smoke",
+    "attach immutable GitHub/HF revision mapping"
+  ],
+  "rollback": "Delete manifest from branch."
+}
