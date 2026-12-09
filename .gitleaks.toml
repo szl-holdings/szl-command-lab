@@ -1,0 +1,14 @@
+title = "SZL Command Lab Gitleaks policy"
+
+[[allowlists]]
+description = "Receipt and asset provenance identifiers are hashes, not credentials."
+paths = [
+  '''^space/szl-brand-PROJECTION\.json$''',
+  '''^space/szl-brand-SOURCE\.json$''',
+  '''^tests/test_native_frontend_assets\.py$'''
+]
+regexTarget = "match"
+regexes = [
+  '''canonical_token_source"\s*:\s*"[0-9a-f]{40}"''',
+  '''szl-tokens\.css"\s*:\s*"[0-9a-f]{64}"'''
+]
