@@ -1,14 +1,33 @@
-title = "SZL Command Lab Gitleaks policy"
+# Gitleaks baseline for szl-command-lab - CTO lap 2026-12-11 (v3 blindness fix).
+# HONEST SCOPE: suppressed findings are (a) brand-kit design-token
+# digest lines (content hashes and canonical token-source IDs, never
+# credentials) on the two szl-brand manifests and the frontend-assets
+# test, and (b) one adjudicated FALSE POSITIVE: generic-api-key on
+# src/lib/auth/preview.ts line 20 (public OAuth client ID
+# grok_preview; docstring: real secret arrives via env
+# GROK_AUTH_CLIENT_SECRET, broker stores only a sha256 hash).
+# v3 CORRECT SCHEMA: gitleaks v8.21.2 requires [extend] useDefault =
+# true (a custom config otherwise REPLACES all default rules -> blind
+# scan) and the singular [allowlist] table ([[allowlists]] parses to
+# nothing). Default rules are ACTIVE (A/B verified on planted secrets);
+# any NEW finding anywhere still fails CI.
 
-[[allowlists]]
-description = "Receipt and asset provenance identifiers are hashes, not credentials."
+title = "SZL Command Lab Gitleaks policy (v3: default rules active + receipted brand-kit and public-client-ID false positives only)"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Receipt and asset provenance identifiers are hashes, not credentials; plus one adjudicated public OAuth client ID"
 paths = [
   '''^space/szl-brand-PROJECTION\.json$''',
   '''^space/szl-brand-SOURCE\.json$''',
-  '''^tests/test_native_frontend_assets\.py$'''
+  '''^tests/test_native_frontend_assets\.py$''',
+  '''^src/lib/auth/preview\.ts$''',
 ]
 regexTarget = "match"
 regexes = [
   '''canonical_token_source"\s*:\s*"[0-9a-f]{40}"''',
-  '''szl-tokens\.css"\s*:\s*"[0-9a-f]{64}"'''
+  '''szl-tokens\.css"\s*:\s*"[0-9a-f]{64}"''',
 ]
+commits = ["99892e7afdd181367e0922d50d6526dff611282c"]
