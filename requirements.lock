@@ -1,0 +1,4 @@
+szl-guardrail-receipt==0.1.2
+    # via -r requirements-public-demos.txt
+szl-retrieval-bench==0.3.1
+    # via -r requirements-public-demos.txt

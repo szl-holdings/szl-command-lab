@@ -46,6 +46,10 @@ Explore SZL systems, models, kernels and datasets in one searchable place. Follo
 
 [**Explore Command Lab →**](https://huggingface.co/spaces/SZLHOLDINGS/szl-command-lab) · [**Build with the source →**](https://github.com/szl-holdings/szl-command-lab) · [**Inspect exact source →**](https://github.com/szl-holdings/szl-command-lab/blob/07af64494e13ed2cb373abd44a9d9f5b117b9603/README.md)
 
+## Scope and data boundary
+
+SZL Command Lab is a public portfolio application for exploration and bounded demonstrations. Its five-organ demonstration is synthetic-only and grants no action authority.
+
 ## Use limits
 
 - Catalog membership and reachable URLs do not establish model quality or operational readiness.
@@ -167,6 +171,13 @@ HTTP response, link registration, or signature into permission.
   benchmark superiority, revenue, funding, or investment outcome is claimed.
 
 ## Architecture
+
+## What this is NOT
+
+- Catalog membership and reachable URLs do not establish model quality or operational readiness.
+- Registered Launchpad links are navigation metadata, not liveness, capability, authorization, or readiness claims.
+- The synthetic five-organ demonstration grants no action authority.
+- Unavailable or partial provider observations must not be interpreted as a complete inventory.
 
 ```text
 Hugging Face public APIs ─┐
