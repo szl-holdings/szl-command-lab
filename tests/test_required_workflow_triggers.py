@@ -29,5 +29,27 @@ class RequiredWorkflowTriggers(unittest.TestCase):
         self.assert_main_and_pr("forbidden-domain.yml", "scan")
 
 
+    def test_atlas_publish_covers_docker_copy_inputs(self):
+        dockerfile = (ROOT.parents[1] / "Dockerfile").read_text(encoding="utf-8")
+        workflow = (ROOT / "hf-sync.yml").read_text(encoding="utf-8")
+        # The governed Atlas image uses simple one-source COPY instructions.
+        # Fail closed if that contract changes instead of silently omitting inputs.
+        paths_block = workflow.split("    paths:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
+        filters = {line.strip()[2:] for line in paths_block.splitlines()
+                   if line.strip().startswith("- ")}
+        for line in dockerfile.splitlines():
+            if not line.startswith("COPY "):
+                continue
+            parts = line.split()
+            self.assertEqual(len(parts), 3, f"Review COPY input contract: {line}")
+            source = parts[1]
+            covered = source in filters or any(
+                path.endswith("/**") and
+                (source == path[:-3] or source.startswith(path[:-2]))
+                for path in filters
+            )
+            self.assertTrue(covered, f"Atlas deployment path filter omits {source}")
+
+
 if __name__ == "__main__":
     unittest.main()
