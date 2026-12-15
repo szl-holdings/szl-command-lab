@@ -12,6 +12,7 @@ name: Sync canonical SZL Atlas to Hugging Face Space
       - demo_adapters.py
       - visitor_views.py
       - demo_data/**
+      - boop_demo/**
       - requirements-public-demos.txt
       - space/**
       - README.md
