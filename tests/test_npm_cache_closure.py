@@ -8,10 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 def validate_cache_closure(manifest, lock):
     packages = lock["packages"]
     root = packages[""]
-    assert manifest.get("optionalDependencies", {}).get("lru-cache") == "11.5.4"
-    assert root.get("optionalDependencies", {}).get("lru-cache") == "11.5.4"
+    assert manifest.get("optionalDependencies", {}).get("lru-cache") == "11.6.0"
+    assert root.get("optionalDependencies", {}).get("lru-cache") == "11.6.0"
     cache = packages["node_modules/lru-cache"]
-    assert cache["version"] == "11.5.4" and cache.get("optional") is True
+    assert cache["version"] == "11.6.0" and cache.get("optional") is True
     assert cache.get("integrity", "").startswith("sha512-")
     babel = packages["node_modules/@babel/helper-compilation-targets/node_modules/lru-cache"]
     assert babel["version"] == "5.1.1"
