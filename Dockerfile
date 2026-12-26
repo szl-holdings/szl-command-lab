@@ -4,7 +4,7 @@
 # Digest-pinned OCI index for python:3.15-slim (3.15.1-slim-trixie, linux/amd64 included),
 # read from mirror.gcr.io on 2026-10-28; its patchlevel.h declares PY_RELEASE_LEVEL_FINAL.
 # Dependabot (docker ecosystem, directory "/") keeps the tag and digest moving together.
-FROM mirror.gcr.io/library/python:3.15-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
+FROM mirror.gcr.io/library/python:3.15-slim@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f
 
 WORKDIR /app
 ENV HOST=0.0.0.0
